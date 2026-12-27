@@ -1,0 +1,6 @@
+@CoreBankingSystem_HostAddress = http://localhost:5197
+
+GET {{CoreBankingSystem_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
