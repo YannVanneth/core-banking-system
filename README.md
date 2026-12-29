@@ -51,6 +51,7 @@ By default (configured in `Properties/launchSettings.json`), the API listens on:
 - **HTTP:** `http://localhost:5197`
 - **HTTPS:** `https://localhost:7051` (when running with the `https` profile: `dotnet run --launch-profile https`)
 - **OpenAPI document (Development only):** `http://localhost:5197/openapi/v1.json`
+- **Swagger UI (Development only):** `http://localhost:5197/swagger`
 
 You can also test endpoints using `CoreBankingSystem.http` directly in JetBrains Rider or VS Code.
 
