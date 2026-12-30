@@ -1,6 +1,76 @@
 @CoreBankingSystem_HostAddress = http://localhost:5197
+@accessToken = REPLACE_WITH_ACCESS_TOKEN
+@refreshToken = REPLACE_WITH_REFRESH_TOKEN
 
-GET {{CoreBankingSystem_HostAddress}}/weatherforecast/
+### 1. Verify deny-by-default auth (expected: 401 Unauthorized ProblemDetails)
+GET {{CoreBankingSystem_HostAddress}}/api/v1/customers
 Accept: application/json
 
-###
+### 2. Register a Customer user (expected: 201 Created + JWT & RefreshToken)
+POST {{CoreBankingSystem_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Alice Sok",
+  "email": "alice@example.com",
+  "password": "StrongPassword!2026"
+}
+
+### 3. Login (expected: 200 OK + JWT & RefreshToken; 5 bad passwords -> 423 Locked)
+POST {{CoreBankingSystem_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "StrongPassword!2026"
+}
+
+### 4. Get current authenticated profile (expected: 200 OK)
+GET {{CoreBankingSystem_HostAddress}}/api/v1/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### 5. Verify RBAC blocks Customer from Admin-only audit logs (expected: 403 Forbidden)
+GET {{CoreBankingSystem_HostAddress}}/api/v1/audit-logs
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### 6. Refresh token rotation (expected: 200 OK; replaying the old token revokes the session family)
+POST {{CoreBankingSystem_HostAddress}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 7. Change password (revokes all active refresh tokens, expected: 204 No Content)
+POST {{CoreBankingSystem_HostAddress}}/api/v1/auth/change-password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "StrongPassword!2026",
+  "newPassword": "NewerStrongPass!2026"
+}
+
+### 8. Logout (revoke current refresh token family or all sessions, expected: 204 No Content)
+POST {{CoreBankingSystem_HostAddress}}/api/v1/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}",
+  "revokeAllSessions": false
+}
+
+### 9. Admin-only: Create a Teller/Admin staff account (expected: 201 Created with Admin token)
+POST {{CoreBankingSystem_HostAddress}}/api/v1/auth/staff
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Bora Teller",
+  "email": "teller@corebank.local",
+  "password": "TellerStrongPass!2026",
+  "role": "Teller"
+}

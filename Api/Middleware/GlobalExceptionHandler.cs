@@ -72,6 +72,27 @@ public sealed class GlobalExceptionHandler(
     {
         return exception switch
         {
+            UnauthorizedException ex => (
+                StatusCodes.Status401Unauthorized,
+                "Unauthorized",
+                ex.Message,
+                null),
+
+            ForbiddenException ex => (
+                StatusCodes.Status403Forbidden,
+                "Forbidden",
+                ex.Message,
+                null),
+
+            AccountLockedException ex => (
+                StatusCodes.Status423Locked,
+                "Account Locked",
+                ex.Message,
+                new Dictionary<string, object?>
+                {
+                    ["lockedUntil"] = ex.LockedUntil
+                }),
+
             InsufficientFundsException ex => (
                 StatusCodes.Status422UnprocessableEntity,
                 "Insufficient Funds",

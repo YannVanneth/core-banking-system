@@ -1,12 +1,15 @@
 using System.ComponentModel.DataAnnotations;
 using CoreBankingSystem.Application.Common;
 using CoreBankingSystem.Application.Common.Dtos;
+using CoreBankingSystem.Application.Common.Security;
 using CoreBankingSystem.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoreBankingSystem.Api.Endpoints;
 
 [ApiController]
+[Authorize(Policy = AuthPolicies.RequireAdmin)]
 [Route("api/v1/audit-logs")]
 [Produces("application/json")]
 public class AuditLogController(IAuditLogService auditLogService) : ControllerBase

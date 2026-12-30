@@ -18,6 +18,7 @@ This folder documents **every commit** in `CoreBankingSystem` as a deep engineer
 | 02 | `6d388c7` | [02-domain-model-and-ef-core.md](./02-domain-model-and-ef-core.md) | Rich vs Anemic Domain Model, UUIDv7 keys, `Money` value object (`decimal`), Optimistic Concurrency (`ConcurrencyStamp`), Double-Entry Accounting, EF Core Fluent API vs Data Annotations, `IAppDbContext` vs Repository Pattern |
 | 03 | `66cbaea` | [03-swagger-and-api-controllers.md](./03-swagger-and-api-controllers.md) | .NET 10 OpenAPI + Swagger UI options, Controllers vs Minimal APIs, DTOs vs Entities, `[Required]` vs `[property: Required]` on records, `[FromQuery]`/`[FromBody]` inference, `Idempotency-Key`, `PagedResult<T>`, Enum JSON conversion |
 | 04 | `e012dbc` | [04-global-exception-handling.md](./04-global-exception-handling.md) | `IExceptionHandler` vs Custom Middleware vs Exception Filters, RFC 9110 `ProblemDetails`, HTTP status semantics (`400`/`404`/`409`/`422`/`499`/`501`/`500`), `traceId`, production error masking, log levels |
+| 05 | *pending* | [05-security-authentication-and-hardening.md](./05-security-authentication-and-hardening.md) | Custom `User` + `RefreshToken` domain model, PBKDF2-SHA512 hashing & timing-attack mitigation, HS256 JWT + refresh token rotation & reuse detection, deny-by-default RBAC, `ICurrentUserService`, account lockout (`423`), sliding-window rate limiting (`429`), security headers, CORS, .NET 10 OpenAPI Bearer auth |
 
 ---
 

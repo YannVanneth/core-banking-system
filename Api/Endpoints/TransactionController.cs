@@ -1,18 +1,24 @@
 using System.ComponentModel.DataAnnotations;
+using CoreBankingSystem.Api.Security;
 using CoreBankingSystem.Application.Common;
 using CoreBankingSystem.Application.Common.Dtos;
+using CoreBankingSystem.Application.Common.Security;
 using CoreBankingSystem.Application.Interfaces;
 using CoreBankingSystem.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CoreBankingSystem.Api.Endpoints;
 
 [ApiController]
+[Authorize(Policy = AuthPolicies.RequireAuthenticated)]
 [Route("api/v1/transactions")]
 [Produces("application/json")]
 public class TransactionController(ITransactionService transactionService) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(PagedResult<TransactionResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<TransactionResponse>>> GetAll(
         [FromQuery, Range(1, int.MaxValue)] int page = 1,
@@ -58,6 +64,8 @@ public class TransactionController(ITransactionService transactionService) : Con
     }
 
     [HttpPost("deposit")]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
+    [EnableRateLimiting(RateLimitingPolicies.Transactions)]
     [ProducesResponseType(typeof(TransactionResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<TransactionResponse>> Deposit(
@@ -70,6 +78,7 @@ public class TransactionController(ITransactionService transactionService) : Con
     }
 
     [HttpPost("withdraw")]
+    [EnableRateLimiting(RateLimitingPolicies.Transactions)]
     [ProducesResponseType(typeof(TransactionResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<TransactionResponse>> Withdraw(
@@ -82,6 +91,7 @@ public class TransactionController(ITransactionService transactionService) : Con
     }
 
     [HttpPost("transfer")]
+    [EnableRateLimiting(RateLimitingPolicies.Transactions)]
     [ProducesResponseType(typeof(TransactionResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<TransactionResponse>> Transfer(
@@ -94,6 +104,8 @@ public class TransactionController(ITransactionService transactionService) : Con
     }
 
     [HttpPost("{id:guid}/reverse")]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
+    [EnableRateLimiting(RateLimitingPolicies.Transactions)]
     [ProducesResponseType(typeof(TransactionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -1,18 +1,22 @@
 using System.ComponentModel.DataAnnotations;
 using CoreBankingSystem.Application.Common;
 using CoreBankingSystem.Application.Common.Dtos;
+using CoreBankingSystem.Application.Common.Security;
 using CoreBankingSystem.Application.Interfaces;
 using CoreBankingSystem.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoreBankingSystem.Api.Endpoints;
 
 [ApiController]
+[Authorize(Policy = AuthPolicies.RequireAuthenticated)]
 [Route("api/v1/customers")]
 [Produces("application/json")]
 public class CustomerController(ICustomerService customerService) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(PagedResult<CustomerResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<CustomerResponse>>> GetAll(
         [FromQuery, Range(1, int.MaxValue)] int page = 1,
@@ -35,6 +39,7 @@ public class CustomerController(ICustomerService customerService) : ControllerBa
     }
 
     [HttpGet("by-number/{customerNumber}")]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CustomerResponse>> GetByCustomerNumber(
@@ -46,6 +51,7 @@ public class CustomerController(ICustomerService customerService) : ControllerBa
     }
 
     [HttpPost]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<CustomerResponse>> Create(
@@ -83,6 +89,7 @@ public class CustomerController(ICustomerService customerService) : ControllerBa
     }
 
     [HttpPost("{id:guid}/activate")]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CustomerResponse>> Activate(Guid id, CancellationToken cancellationToken = default)
@@ -92,6 +99,7 @@ public class CustomerController(ICustomerService customerService) : ControllerBa
     }
 
     [HttpPost("{id:guid}/suspend")]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CustomerResponse>> Suspend(Guid id, CancellationToken cancellationToken = default)
@@ -101,6 +109,7 @@ public class CustomerController(ICustomerService customerService) : ControllerBa
     }
 
     [HttpPost("{id:guid}/close")]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CustomerResponse>> Close(Guid id, CancellationToken cancellationToken = default)

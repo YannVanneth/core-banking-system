@@ -1,18 +1,22 @@
 using System.ComponentModel.DataAnnotations;
 using CoreBankingSystem.Application.Common;
 using CoreBankingSystem.Application.Common.Dtos;
+using CoreBankingSystem.Application.Common.Security;
 using CoreBankingSystem.Application.Interfaces;
 using CoreBankingSystem.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoreBankingSystem.Api.Endpoints;
 
 [ApiController]
+[Authorize(Policy = AuthPolicies.RequireAuthenticated)]
 [Route("api/v1/ledger")]
 [Produces("application/json")]
 public class LedgerController(ILedgerService ledgerService) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(PagedResult<LedgerEntryResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<LedgerEntryResponse>>> GetEntries(
         [FromQuery, Range(1, int.MaxValue)] int page = 1,
@@ -38,6 +42,7 @@ public class LedgerController(ILedgerService ledgerService) : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = AuthPolicies.RequireStaff)]
     [ProducesResponseType(typeof(LedgerEntryResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LedgerEntryResponse>> GetById(Guid id, CancellationToken cancellationToken = default)
